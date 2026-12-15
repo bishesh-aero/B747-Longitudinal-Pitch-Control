@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boeing 747-100 Longitudinal Flight Dynamics &amp; Pitch Control — Technical Report</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #162033;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #f59e0b;
+      --success: #34d399;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.65rem;
+      line-height: 1.25;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn:hover { opacity: 0.92; }
+    nav.toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    nav.toc a {
+      color: var(--muted);
+      text-decoration: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+    nav.toc a:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 22px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.22rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    h3 {
+      margin: 18px 0 8px;
+      font-size: 1.02rem;
+      color: #e2e8f0;
+    }
+    p { margin: 0 0 12px; color: #cbd5e1; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .kpi {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi-val {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--text);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 0.88rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+    }
+    th {
+      background: var(--surface-alt);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .assumption-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .assumption-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+    }
+    .assumption-card strong { color: var(--text); display: block; margin-bottom: 4px; }
+    .controls-bar {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .control-group label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #e2e8f0;
+    }
+    select, input[type="range"] {
+      width: 100%;
+    }
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
+    .checkbox-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+    .checkbox-row label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      cursor: pointer;
+    }
+    .canvas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+      gap: 16px;
+    }
+    .canvas-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .canvas-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    canvas {
+      width: 100%;
+      height: 260px;
+      display: block;
+    }
+    .legend {
+      display: flex;
+      gap: 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+    .matrix-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      overflow-x: auto;
+      color: #e2e8f0;
+    }
+    .trouble-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .trouble-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .tag-fix {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 24px;
+    }
+    @media print {
+      body { background: #ffffff; color: #0f172a; }
+      header, section, .kpi, .assumption-card, .trouble-item, .canvas-box, .matrix-box {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+      p, .meta, td { color: #1e293b !important; }
+      th { background: #f1f5f9 !important; color: #0f172a !important; }
+      .header-actions, nav.toc, .controls-bar { display: none !important; }
+      section { break-inside: avoid; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">AEROSPACE FLIGHT DYNAMICS &amp; CONTROL REPORT</span>
+        <h1>Boeing 747-100 Longitudinal Pitch Control System</h1>
+        <div class="meta">
+          <strong>Author:</strong> Bishesh Debnath &bull; Department of Aerospace Engineering, IIEST Shibpur &bull; December 2026<br />
+          <strong>Environment:</strong> MATLAB &amp; Simulink (SI Units) &bull; Benchmark: Nelson &amp; Roskam Cruise Envelope (Mach 0.50–0.90)
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn" onclick="window.print()">Print / Save as PDF</button>
+        <a class="btn btn-outline" href="https://github.com/bishesh-aero/B747-Longitudinal-Pitch-Control" target="_blank" rel="noopener">View GitHub Repo</a>
+      </div>
+    </header>
+
+    <nav class="toc">
+      <a href="#sec-summary">1. Executive Summary</a>
+      <a href="#sec-assumptions">2. Assumptions &amp; State-Space Model</a>
+      <a href="#sec-simulator">3. Interactive Setpoint Weight &amp; Gust Simulator</a>
+      <a href="#sec-troubleshooting">4. Engineering Troubleshooting Log</a>
+      <a href="#sec-comparison">5. Architecture Trade-Offs</a>
+    </nav>
+
+    <section id="sec-summary">
+      <h2>1. Executive Summary &amp; Design Specifications</h2>
+      <p>
+        This technical report presents the linearized state-space modeling, controller synthesis, nonlinear Simulink verification, and multi-altitude robustness evaluation of a pitch-attitude autopilot for the <strong>Boeing 747-100</strong> heavy transport aircraft. Two control architectures—a classical <strong>2-Degree-of-Freedom (2-DOF) PID</strong> output-feedback loop and a <strong>5-state Linear Quadratic Integral (LQI)</strong> full-state optimal controller—were designed at the high-altitude transonic cruise benchmark (Nelson Condition 9: Mach 0.80 at 12,192 m) and verified across five published flight conditions from Mach 0.50 to Mach 0.90.
+      </p>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Command Tracking</div>
+          <div class="kpi-val">+5.0&deg; Step</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Overshoot Target</div>
+          <div class="kpi-val">&lt; 10% (PID 6.4% / LQI 0%)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Settling Time</div>
+          <div class="kpi-val">&lt; 10.0 s (~9.4 s)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Actuator Constraint</div>
+          <div class="kpi-val">&plusmn;20&deg; (&tau; = 0.1 s lag)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Gust Disturbance</div>
+          <div class="kpi-val">10 m/s Vertical Updraft</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-assumptions">
+      <h2>2. Modeling Assumptions &amp; 5-Condition State-Space Inspector</h2>
+      <p>
+        All state-space matrices and Simulink blocks were formulated strictly in SI units (m, s, kg, rad) with constant inertial properties (<em>m</em> = 288,774 kg, <em>I<sub>yy</sub></em> = 44,878,000 kg&middot;m&sup2;, <em>g</em> = 9.81 m/s&sup2;, <em>X<sub>&delta;e</sub></em> = 0.0 m/(s&sup2;&middot;rad)), converting angles to degrees solely for visualization.
+      </p>
+
+      <div class="assumption-list">
+        <div class="assumption-card">
+          <strong>1. Small-Perturbation Trim Linearization</strong>
+          Equations of motion are linearized about steady, wings-level flight (&theta;<sub>0</sub> = 0 rad, <em>w</em><sub>0</sub> = 0, <em>q</em><sub>0</sub> = 0) using state vector <strong>x</strong> = [<em>u</em>, <em>w</em>, <em>q</em>, &theta;]<sup>T</sup>, valid for small pitch excursions such as the +5&deg; (0.0873 rad) step maneuver.
+        </div>
+        <div class="assumption-card">
+          <strong>2. Longitudinal-Lateral Decoupling</strong>
+          Because the Boeing 747-100 airframe and thrust distribution are symmetric about the vertical plane, lateral-directional states (&beta;, <em>p</em>, <em>r</em>, &phi;) are decoupled from longitudinal dynamics.
+        </div>
+        <div class="assumption-card">
+          <strong>3. Quasi-Steady Mass &amp; Inertia</strong>
+          Fuel burn and structural aeroelastic bending modes are neglected over the 20-second simulation window; mass and pitch moment of inertia remain constant across all five cruise regimes.
+        </div>
+        <div class="assumption-card">
+          <strong>4. Lumped Downwash Lag (<em>M<sub>w&#775;</sub></em>)</strong>
+          Wing-to-horizontal-tail downwash transport lag is incorporated directly into the state-space rows via <em>M<sub>u</sub></em>* = <em>M<sub>u</sub></em> + <em>M<sub>w&#775;</sub>Z<sub>u</sub></em>, <em>M<sub>w</sub></em>* = <em>M<sub>w</sub></em> + <em>M<sub>w&#775;</sub>Z<sub>w</sub></em>, and <em>M<sub>q</sub></em>* = <em>M<sub>q</sub></em> + <em>M<sub>w&#775;</sub>u</em><sub>0</sub>.
+        </div>
+        <div class="assumption-card">
+          <strong>5. Hydraulic Actuator Lag &amp; Saturation</strong>
+          Elevator servo dynamics are modeled as a first-order lag <em>G</em><sub>act</sub>(<em>s</em>) = 1 / (0.1<em>s</em> + 1) cascaded with hard mechanical stops at &plusmn;20&deg; (&plusmn;0.3491 rad).
+        </div>
+        <div class="assumption-card">
+          <strong>6. Frozen-Field Vertical Gust Injection</strong>
+          A sharp-edged 10 m/s vertical updraft (<em>w<sub>g</sub></em>) applied at <em>t</em> = 8 s enters the aircraft equations through the aerodynamic vertical-velocity column <strong>B</strong><sub>gust</sub> = <strong>A</strong>(:,2) without altering airspeed trim.
+        </div>
+      </div>
+
+      <h3>Interactive Flight Condition Matrix Inspector</h3>
+      <div class="controls-bar" style="margin-top: 10px;">
+        <div class="control-group">
+          <label for="condSelectMatrix">Select Published Flight Regime:</label>
+          <select id="condSelectMatrix" onchange="updateMatrixInspector()">
+            <option value="0">Nelson Cond 5 — Mach 0.50, 6,096 m (Low-Speed Cruise)</option>
+            <option value="1">Roskam Cruise — Mach 0.65, 6,096 m (Mid-Speed Cruise)</option>
+            <option value="2">Nelson Cond 7 — Mach 0.80, 6,096 m (High-Speed Low Alt)</option>
+            <option value="3" selected>Nelson Cond 9 — Mach 0.80, 12,192 m (Nominal Benchmark)*</option>
+            <option value="4">Nelson Cond 10 — Mach 0.90, 12,192 m (Transonic Cruise)</option>
+          </select>
+        </div>
+        <div id="condSummaryText" style="font-size: 0.88rem; color: #cbd5e1;"></div>
+      </div>
+      <div class="matrix-box" id="matrixDisplay"></div>
+    </section>
+
+    <section id="sec-simulator">
+      <h2>3. Interactive Setpoint Weight (<em>b</em>) &amp; Wind Gust Simulator</h2>
+      <p>
+        Use the controls below to run a live 4th-order Runge-Kutta (RK4) simulation comparing your <strong>2-DOF PID</strong> controller against the <strong>LQI</strong> controller. Drag the proportional setpoint weight slider from <strong><em>b</em> = 1.00</strong> (standard 1-DOF PID) to <strong><em>b</em> = 0.65</strong> (tuned 2-DOF PID) to observe how setpoint weighting eliminates proportional step kick and lowers overshoot.
+      </p>
+
+      <div class="controls-bar">
+        <div class="control-group">
+          <label for="simCond">Flight Regime (Fixed Nominal Gains):</label>
+          <select id="simCond" onchange="runSim()">
+            <option value="0">Cond 5 (Mach 0.50, 6,096 m)</option>
+            <option value="1">Roskam (Mach 0.65, 6,096 m)</option>
+            <option value="2">Cond 7 (Mach 0.80, 6,096 m)</option>
+            <option value="3" selected>Cond 9 (Mach 0.80, 12,192 m)*</option>
+            <option value="4">Cond 10 (Mach 0.90, 12,192 m)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="bSlider">PID Proportional Setpoint Weight <em>b</em>: <span id="bVal" style="color: var(--accent-2);">0.65</span> (<em>c</em> = 0)</label>
+          <input type="range" id="bSlider" min="0.40" max="1.00" step="0.05" value="0.65" oninput="runSim()" />
+        </div>
+        <div class="checkbox-row">
+          <label><input type="checkbox" id="gustCheck" checked onchange="runSim()" /> 10 m/s Vertical Wind Gust at <em>t</em> = 8 s</label>
+          <label><input type="checkbox" id="actCheck" checked onchange="runSim()" /> Actuator Lag (&tau; = 0.1 s) &amp; &plusmn;20&deg; Limit</label>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="simMetrics"></div>
+
+      <div class="canvas-grid">
+        <div class="canvas-box">
+          <div class="canvas-title">
+            <span>Pitch Angle Response &theta;(<em>t</em>) [deg]</span>
+            <div class="legend">
+              <span><i class="dot" style="background:#f59e0b"></i>2-DOF PID</span>
+              <span><i class="dot" style="background:#38bdf8"></i>LQI</span>
+              <span><i class="dot" style="background:#94a3b8"></i>Ref (+5&deg;)</span>
+            </div>
+          </div>
+          <canvas id="pitchCanvas" width="520" height="260"></canvas>
+        </div>
+        <div class="canvas-box">
+          <div class="canvas-title">
+            <span>Elevator Deflection &delta;<sub>e</sub>(<em>t</em>) [deg]</span>
+            <div class="legend">
+              <span><i class="dot" style="background:#f59e0b"></i>2-DOF PID</span>
+              <span><i class="dot" style="background:#38bdf8"></i>LQI</span>
+              <span><i class="dot" style="background:#f87171"></i>-20&deg; Limit</span>
+            </div>
+          </div>
+          <canvas id="elevCanvas" width="520" height="260"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-troubleshooting">
+      <h2>4. Engineering Troubleshooting &amp; Design Refinement Log</h2>
+      <p>
+        During MATLAB synthesis and Simulink model integration, five critical control and simulation issues were diagnosed and resolved:
+      </p>
+
+      <div class="trouble-item">
+        <div class="trouble-header">
+          <strong>1. Excessive Step Overshoot &amp; Elevator Kick in Standard 1-DOF PID</strong>
+          <span class="tag-fix">Resolved: 2-DOF Setpoint Weighting (b = 0.65, c = 0)</span>
+        </div>
+        <p style="margin:0;">
+          <strong>Symptom:</strong> With standard error-driven PID (<em>b</em> = 1, <em>c</em> = 1), a step reference change caused an immediate derivative spike and proportional overshoot exceeding 12%.<br />
+          <strong>Fix:</strong> Switched the Simulink PID block to <strong>2-DOF</strong> mode (<em>r</em> and <em>y</em> ports), setting derivative setpoint weight <em>c</em> = 0 (eliminating derivative kick), proportional setpoint weight <em>b</em> = 0.65, and low-pass derivative filter <em>N</em> = 20 (<em>T<sub>f</sub></em> = 0.05 s) with gains <em>K<sub>p</sub></em> = 3.2, <em>K<sub>i</sub></em> = 1.6, <em>K<sub>d</sub></em> = 2.6. This reduced nominal overshoot to ~6.4% while keeping rise time fast.
+        </p>
+      </div>
+
+      <div class="trouble-item">
+        <div class="trouble-header">
+          <strong>2. Positive Feedback Instability from Negative Elevator Pitching Moment (<em>M<sub>&delta;e</sub></em> &lt; 0)</strong>
+          <span class="tag-fix">Resolved: -1 Sign Inversion Gain Block</span>
+        </div>
+        <p style="margin:0;">
+          <strong>Symptom:</strong> Connecting a positive PID output directly to the aircraft State-Space input drove the nose violently downward.<br />
+          <strong>Fix:</strong> By aerospace sign convention, positive elevator deflection (&delta;<sub>e</sub> &gt; 0, trailing-edge down) generates a nose-down pitching moment (<em>M<sub>&delta;e</sub></em> = &minus;1.1586 s<sup>&minus;2</sup>/rad). Inserting a <code>Gain = -1</code> block between the PID controller and saturation block ensured positive pitch error commands trailing-edge up (&delta;<sub>e</sub> &lt; 0) deflection.
+        </p>
+      </div>
+
+      <div class="trouble-item">
+        <div class="trouble-header">
+          <strong>3. Slow Phugoid Coupling in LQR State Weighting</strong>
+          <span class="tag-fix">Resolved: Zero Airspeed Penalty (Q<sub>u</sub> = 0)</span>
+        </div>
+        <p style="margin:0;">
+          <strong>Symptom:</strong> Applying non-zero LQR penalty to forward velocity perturbation <em>u</em> forced the elevator to chase slow phugoid speed drift, elongating pitch settling time.<br />
+          <strong>Fix:</strong> Set <em>Q</em><sub>aug</sub> = diag(0, 0.01, 8.0, 25.0, 45.0) and <em>R</em> = 0.05 on the augmented state vector [<em>u</em>, <em>w</em>, <em>q</em>, &theta;, <em>e<sub>I</sub></em>]<sup>T</sup>, decoupling phugoid speed drift and yielding a smooth, overdamped pitch trajectory (~0% overshoot).
+        </p>
+      </div>
+
+      <div class="trouble-item">
+        <div class="trouble-header">
+          <strong>4. Simulink State-Space Matrix Dimension Mismatch During Gust Injection</strong>
+          <span class="tag-fix">Resolved: B = [B, A(:,2)] &amp; D = zeros(4,2)</span>
+        </div>
+        <p style="margin:0;">
+          <strong>Symptom:</strong> Multiplexing the 10 m/s vertical gust <em>w<sub>g</sub></em> as a second input alongside &delta;<sub>e</sub> triggered a matrix dimension error because <em>D</em> remained 4&times;1.<br />
+          <strong>Fix:</strong> Configured both State-Space blocks with <strong>B</strong> = <code>[B, A(:,2)]</code> (4&times;2) and <strong>D</strong> = <code>zeros(4,2)</code> (4&times;2), cleanly routing both control and gust inputs.
+        </p>
+      </div>
+
+      <div class="trouble-item">
+        <div class="trouble-header">
+          <strong>5. Unclear Scope Legend Labels &amp; Dark-Background Exports</strong>
+          <span class="tag-fix">Resolved: Signal Wire Labeling &amp; Print to Figure</span>
+        </div>
+        <p style="margin:0;">
+          <strong>Symptom:</strong> Simulink Scope defaulted to block names (<code>Gain2</code>, <code>Gain5</code>) on a dark grid.<br />
+          <strong>Fix:</strong> Labeled signal lines directly as <code>2-DOF PID</code> and <code>LQI</code> and exported white-background figures via <em>Print to Figure</em> for publication clarity.
+        </p>
+      </div>
+    </section>
+
+    <section id="sec-comparison">
+      <h2>5. Architecture Trade-Off Summary</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Evaluation Metric</th>
+            <th>2-DOF PID Controller</th>
+            <th>LQI (Integral LQR) Controller</th>
+            <th>Engineering Conclusion</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Feedback Sensors</strong></td>
+            <td>Single-output pitch attitude (&theta;)</td>
+            <td>Full-state air-data &amp; inertial ([<em>u</em>, <em>w</em>, <em>q</em>, &theta;])</td>
+            <td>PID minimizes sensor suite complexity</td>
+          </tr>
+          <tr>
+            <td><strong>Nominal Step Overshoot</strong></td>
+            <td>~6.4% (with <em>b</em> = 0.65, <em>c</em> = 0)</td>
+            <td>~0.0% (overdamped)</td>
+            <td>LQI eliminates overshoot completely</td>
+          </tr>
+          <tr>
+            <td><strong>Peak Step Elevator Effort</strong></td>
+            <td>~9.2&deg; (&gt;50% margin below 20&deg;)</td>
+            <td>~7.2&deg; (&gt;60% margin below 20&deg;)</td>
+            <td>Both stay well inside mechanical limits</td>
+          </tr>
+          <tr>
+            <td><strong>10 m/s Gust Rejection</strong></td>
+            <td>Reacts after pitch angle deviates (~2.8&deg; peak)</td>
+            <td>Reacts immediately to <em>w<sub>g</sub></em> via <em>K<sub>w</sub></em> (~5.1&deg; peak)</td>
+            <td>LQI provides superior active turbulence damping</td>
+          </tr>
+          <tr>
+            <td><strong>Multi-Altitude Robustness</strong></td>
+            <td>Stable across all 5 regimes; higher effort at M0.50</td>
+            <td>Near-invariant trajectory across Mach 0.50–0.90</td>
+            <td>Full-state feedback compensates for dynamic pressure shifts</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      Boeing 747-100 Longitudinal Flight Dynamics &amp; Pitch Control Project &bull; Bishesh Debnath (IIEST Shibpur)
+    </footer>
+  </div>
+
+  <script>
+    const g = 9.81;
+    const Xde = 0.0;
+    const CONDS = [
+      { name: "Nelson Cond 5 (M0.50, 6.1 km)", alt: 6096, u0: 158.02, Xu: -0.00718, Xw: 0.02867, Zu: -0.12019, Zw: -0.43002, Mu: 0.000296, Mw: -0.005603, Mq: -0.42107, Mw_dot: -0.000431, Zde: -5.137, Mde: -1.1048 },
+      { name: "Roskam Cruise (M0.65, 6.1 km)", alt: 6096, u0: 205.13, Xu: -0.00652, Xw: 0.02408, Zu: -0.11103, Zw: -0.52489, Mu: 0.000083, Mw: -0.006351, Mq: -0.54169, Mw_dot: -0.000515, Zde: -7.786, Mde: -1.6937 },
+      { name: "Nelson Cond 7 (M0.80, 6.1 km)", alt: 6096, u0: 252.84, Xu: -0.00602, Xw: 0.02659, Zu: -0.09000, Zw: -0.62201, Mu: -0.000726, Mw: -0.004921, Mq: -0.66721, Mw_dot: -0.000695, Zde: -9.974, Mde: -2.0966 },
+      { name: "Nelson Cond 9 (M0.80, 12.2 km)*", alt: 12192, u0: 236.06, Xu: -0.00664, Xw: 0.01486, Zu: -0.09381, Zw: -0.31364, Mu: 0.000449, Mw: -0.003496, Mq: -0.33797, Mw_dot: -0.000382, Zde: -5.477, Mde: -1.1586 },
+      { name: "Nelson Cond 10 (M0.90, 12.2 km)", alt: 12192, u0: 265.57, Xu: -0.02139, Xw: -0.00043, Zu: -0.05631, Zw: -0.39907, Mu: -0.000391, Mw: -0.006142, Mq: -0.39765, Mw_dot: -0.000526, Zde: -5.666, Mde: -1.2135 }
+    ];
+
+    function buildSystem(c) {
+      const A = [
+        [c.Xu, c.Xw, 0, -g],
+        [c.Zu, c.Zw, c.u0, 0],
+        [c.Mu + c.Mw_dot * c.Zu, c.Mw + c.Mw_dot * c.Zw, c.Mq + c.Mw_dot * c.u0, 0],
+        [0, 0, 1, 0]
+      ];
+      const B = [Xde, c.Zde, c.Mde + c.Mw_dot * c.Zde, 0];
+      return { A, B };
+    }
+
+    // Solve Continuous Algebraic Riccati Equation for Nominal Condition 9 LQI
+    function computeNominalLQI() {
+      const { A, B } = buildSystem(CONDS[3]);
+      const Aaug = [
+        [A[0][0], A[0][1], A[0][2], A[0][3], 0],
+        [A[1][0], A[1][1], A[1][2], A[1][3], 0],
+        [A[2][0], A[2][1], A[2][2], A[2][3], 0],
+        [A[3][0], A[3][1], A[3][2], A[3][3], 0],
+        [0, 0, 0, -1, 0]
+      ];
+      const Baug = [B[0], B[1], B[2], B[3], 0];
+      const Q = [0, 0.01, 8.0, 25.0, 45.0];
+      const Rinv = 1.0 / 0.05;
+
+      let P = Array.from({ length: 5 }, (_, i) =>
+        Array.from({ length: 5 }, (_, j) => (i === j ? Q[i] : 0))
+      );
+      const dt = 0.002;
+      for (let step = 0; step < 8000; step++) {
+        const PB = [0, 0, 0, 0, 0];
+        for (let i = 0; i < 5; i++) {
+          for (let j = 0; j < 5; j++) PB[i] += P[i][j] * Baug[j];
+        }
+        const Pnext = Array.from({ length: 5 }, () => [0, 0, 0, 0, 0]);
+        for (let i = 0; i < 5; i++) {
+          for (let j = 0; j < 5; j++) {
+            let atp = 0, pa = 0;
+            for (let k = 0; k < 5; k++) {
+              atp += Aaug[k][i] * P[k][j];
+              pa += P[i][k] * Aaug[k][j];
+            }
+            const qij = i === j ? Q[i] : 0;
+            const dP = atp + pa - PB[i] * Rinv * PB[j] + qij;
+            Pnext[i][j] = P[i][j] + dt * dP;
+          }
+        }
+        P = Pnext;
+      }
+      const K = [0, 0, 0, 0, 0];
+      for (let j = 0; j < 5; j++) {
+        for (let i = 0; i < 5; i++) K[j] += Rinv * Baug[i] * P[i][j];
+      }
+      return K;
+    }
+
+    const K_LQI_NOM = computeNominalLQI();
+
+    function updateMatrixInspector() {
+      const idx = parseInt(document.getElementById("condSelectMatrix").value, 10);
+      const c = CONDS[idx];
+      const { A, B } = buildSystem(c);
+      const wn_sp = Math.sqrt(Math.max(0.01, A[1][1] * A[2][2] - A[2][1] * c.u0));
+      const zeta_sp = -(A[1][1] + A[2][2]) / (2 * wn_sp);
+
+      document.getElementById("condSummaryText").innerHTML =
+        `<strong>Altitude:</strong> ${c.alt.toLocaleString()} m &bull; <strong>Trim Airspeed u<sub>0</sub>:</strong> ${c.u0.toFixed(2)} m/s<br/>` +
+        `<strong>Short-Period Estimate:</strong> &omega;<sub>n,sp</sub> &approx; ${wn_sp.toFixed(2)} rad/s, &zeta;<sub>sp</sub> &approx; ${zeta_sp.toFixed(2)}`;
+
+      const fmt = (n) => (n >= 0 ? " " : "") + n.toFixed(5);
+      document.getElementById("matrixDisplay").innerHTML =
+        `A (4x4) = [\n` +
+        A.map((row) => "  " + row.map(fmt).join("   ")).join("\n") +
+        `\n]\n\nB (4x1) = [ ${B.map(fmt).join(" ;  ")} ]ᵀ`;
+    }
+
+    function simulateLoop(A, B, mode, bWeight, useGust, useAct) {
+      const dt = 0.01;
+      const steps = 2000;
+      const tArr = [], thDeg = [], deDeg = [];
+      let x = [0, 0, 0, 0];
+      let xi = 0;
+      let xd = 0;
+      let deAct = 0;
+
+      const Kp = 3.2, Ki = 1.6, Kd = 2.6, Tf = 0.05;
+      const tau = 0.1;
+      const lim = (20 * Math.PI) / 180;
+
+      function deriv(state, intSt, derSt, actSt, t) {
+        const ref = t >= 1.0 ? (5 * Math.PI) / 180 : 0;
+        const wg = useGust && t >= 8.0 ? 10.0 : 0.0;
+        const y = state[3];
+        let deCmd = 0;
+
+        if (mode === "pid") {
+          const ep = bWeight * ref - y;
+          const dDer = (-y - derSt) / Tf;
+          const uPid = Kp * ep + Ki * intSt + Kd * dDer;
+          deCmd = -uPid;
+        } else {
+          deCmd = -(
+            K_LQI_NOM[0] * state[0] +
+            K_LQI_NOM[1] * state[1] +
+            K_LQI_NOM[2] * state[2] +
+            K_LQI_NOM[3] * state[3] +
+            K_LQI_NOM[4] * intSt
+          );
+        }
+
+        if (useAct) {
+          deCmd = Math.max(-lim, Math.min(lim, deCmd));
+        }
+        const deEff = useAct ? actSt : deCmd;
+        const dAct = useAct ? (deCmd - actSt) / tau : 0;
+        const dInt = ref - y;
+        const dDer = mode === "pid" ? (-y - derSt) / Tf : 0;
+
+        const dx = [0, 0, 0, 0];
+        for (let i = 0; i < 4; i++) {
+          dx[i] =
+            A[i][0] * state[0] +
+            A[i][1] * state[1] +
+            A[i][2] * state[2] +
+            A[i][3] * state[3] +
+            B[i] * deEff +
+            A[i][1] * wg;
+        }
+        return { dx, dInt, dDer, dAct, deEff };
+      }
+
+      for (let k = 0; k <= steps; k++) {
+        const t = k * dt;
+        const k1 = deriv(x, xi, xd, deAct, t);
+        tArr.push(t);
+        thDeg.push((x[3] * 180) / Math.PI);
+        deDeg.push((k1.deEff * 180) / Math.PI);
+
+        const x2 = x.map((v, i) => v + 0.5 * dt * k1.dx[i]);
+        const k2 = deriv(x2, xi + 0.5 * dt * k1.dInt, xd + 0.5 * dt * k1.dDer, deAct + 0.5 * dt * k1.dAct, t + 0.5 * dt);
+
+        const x3 = x.map((v, i) => v + 0.5 * dt * k2.dx[i]);
+        const k3 = deriv(x3, xi + 0.5 * dt * k2.dInt, xd + 0.5 * dt * k2.dDer, deAct + 0.5 * dt * k2.dAct, t + 0.5 * dt);
+
+        const x4 = x.map((v, i) => v + dt * k3.dx[i]);
+        const k4 = deriv(x4, xi + dt * k3.dInt, xd + dt * k3.dDer, deAct + dt * k3.dAct, t + dt);
+
+        for (let i = 0; i < 4; i++) {
+          x[i] += (dt / 6) * (k1.dx[i] + 2 * k2.dx[i] + 2 * k3.dx[i] + k4.dx[i]);
+        }
+        xi += (dt / 6) * (k1.dInt + 2 * k2.dInt + 2 * k3.dInt + k4.dInt);
+        xd += (dt / 6) * (k1.dDer + 2 * k2.dDer + 2 * k3.dDer + k4.dDer);
+        deAct += (dt / 6) * (k1.dAct + 2 * k2.dAct + 2 * k3.dAct + k4.dAct);
+      }
+      return { tArr, thDeg, deDeg };
+    }
+
+    function drawChart(canvasId, tArr, pidData, lqiData, yMin, yMax, refLine, refColor) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      const padL = 42, padR = 14, padT = 14, padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      ctx.clearRect(0, 0, W, H);
+      const mapX = (t) => padL + (t / 20) * plotW;
+      const mapY = (y) => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+      // Grid
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11px sans-serif";
+      const ySteps = 5;
+      for (let i = 0; i <= ySteps; i++) {
+        const yVal = yMin + (i / ySteps) * (yMax - yMin);
+        const py = mapY(yVal);
+        ctx.beginPath();
+        ctx.moveTo(padL, py);
+        ctx.lineTo(W - padR, py);
+        ctx.stroke();
+        ctx.fillText(yVal.toFixed(0), 8, py + 4);
+      }
+      for (let t = 0; t <= 20; t += 4) {
+        const px = mapX(t);
+        ctx.beginPath();
+        ctx.moveTo(px, padT);
+        ctx.lineTo(px, H - padB);
+        ctx.stroke();
+        ctx.fillText(t + "s", px - 6, H - 8);
+      }
+
+      // Reference / Limit line
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = refColor;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(padL, mapY(refLine));
+      ctx.lineTo(W - padR, mapY(refLine));
+      ctx.stroke();
+      ctx.restore();
+
+      function plotLine(data, color) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i < tArr.length; i++) {
+          const px = mapX(tArr[i]);
+          const py = Math.max(padT, Math.min(H - padB, mapY(data[i])));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+
+      plotLine(pidData, "#f59e0b");
+      plotLine(lqiData, "#38bdf8");
+    }
+
+    function runSim() {
+      const idx = parseInt(document.getElementById("simCond").value, 10);
+      const bWeight = parseFloat(document.getElementById("bSlider").value);
+      const useGust = document.getElementById("gustCheck").checked;
+      const useAct = document.getElementById("actCheck").checked;
+      document.getElementById("bVal").textContent = bWeight.toFixed(2);
+
+      const { A, B } = buildSystem(CONDS[idx]);
+      const pid = simulateLoop(A, B, "pid", bWeight, useGust, useAct);
+      const lqi = simulateLoop(A, B, "lqi", bWeight, useGust, useAct);
+
+      // Compute pre-gust peak overshoot (t in [1, 8]) & peak elevator
+      let maxPid = 0, maxLqi = 0, deMaxPid = 0, deMaxLqi = 0;
+      for (let i = 0; i < pid.tArr.length; i++) {
+        if (pid.tArr[i] <= 8.0) {
+          if (pid.thDeg[i] > maxPid) maxPid = pid.thDeg[i];
+          if (lqi.thDeg[i] > maxLqi) maxLqi = lqi.thDeg[i];
+        }
+        if (Math.abs(pid.deDeg[i]) > deMaxPid) deMaxPid = Math.abs(pid.deDeg[i]);
+        if (Math.abs(lqi.deDeg[i]) > deMaxLqi) deMaxLqi = Math.abs(lqi.deDeg[i]);
+      }
+      const mpPid = Math.max(0, ((maxPid - 5.0) / 5.0) * 100);
+      const mpLqi = Math.max(0, ((maxLqi - 5.0) / 5.0) * 100);
+
+      document.getElementById("simMetrics").innerHTML = `
+        <div class="kpi"><div class="kpi-label">PID Overshoot (b=${bWeight.toFixed(2)})</div><div class="kpi-val" style="color:#f59e0b">${mpPid.toFixed(1)}%</div></div>
+        <div class="kpi"><div class="kpi-label">LQI Overshoot</div><div class="kpi-val" style="color:#38bdf8">${mpLqi.toFixed(1)}%</div></div>
+        <div class="kpi"><div class="kpi-label">PID Peak |&delta;<sub>e</sub>|</div><div class="kpi-val">${deMaxPid.toFixed(1)}&deg;</div></div>
+        <div class="kpi"><div class="kpi-label">LQI Peak |&delta;<sub>e</sub>|</div><div class="kpi-val">${deMaxLqi.toFixed(1)}&deg;</div></div>
+      `;
+
+      drawChart("pitchCanvas", pid.tArr, pid.thDeg, lqi.thDeg, -1, 7, 5, "#94a3b8");
+      drawChart("elevCanvas", pid.tArr, pid.deDeg, lqi.deDeg, -22, 6, -20, "#f87171");
+    }
+
+    updateMatrixInspector();
+    runSim();
+  </script>
+</body>
+</html>
