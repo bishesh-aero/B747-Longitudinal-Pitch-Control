@@ -1,4 +1,5 @@
 # Boeing 747-100 Longitudinal Flight Dynamics & Pitch Control System
+> **[Open Interactive Technical Report & Live Flight Simulator](https://bishesh-aero.github.io/B747-Longitudinal-Pitch-Control/)**
 
 A complete flight dynamics modeling, optimal/classical controller synthesis, and nonlinear Simulink verification workflow for the Boeing 747-100 across five subsonic and transonic cruise regimes (Mach 0.50–0.90).
 
